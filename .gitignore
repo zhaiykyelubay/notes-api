@@ -1,6 +1,16 @@
 build/
+target/
 out/
 *.class
 .idea/
 *.iml
 .vscode/
+# Terraform runtime files. Commit infra/.terraform.lock.hcl.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log

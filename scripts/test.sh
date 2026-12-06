@@ -2,7 +2,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-rm -rf build
-mkdir -p build/classes
-find src -name '*.java' -print0 | xargs -0 javac -d build/classes
-java -cp build/classes notes.NotesAppTest
+mvn -q -DskipTests clean package
+java -cp 'target/test-classes:target/classes:target/dependency/*' notes.NotesAppTest

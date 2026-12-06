@@ -33,15 +33,27 @@ public class NotesApp {
 
     public HttpServer start(int port) throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
-        server.createContext("/healthz", ex -> send(ex, 200, "text/plain", "ok"));
-        server.createContext("/notes", this::handleNotes);
+        RequestMetrics metrics = new RequestMetrics();
+        server.createContext("/healthz", ex -> send(ex, 200, "text/plain", "ok"))
+                .getFilters().add(metrics);
+        server.createContext("/notes", this::handleNotes).getFilters().add(metrics);
         server.createContext("/", ex -> {
-            if (ex.getRequestURI().getPath().equals("/")) {
-                send(ex, 200, "text/plain", greeting + ": GET/POST /notes, GET /healthz");
-            } else {
-                send(ex, 404, "text/plain", "not found");
+            switch (ex.getRequestURI().getPath()) {
+                case "/":
+                    send(ex, 200, "text/plain", greeting + ": GET/POST /notes, GET /healthz");
+                    break;
+                case "/metrics":
+                    if ("GET".equals(ex.getRequestMethod())) {
+                        metrics.writeResponse(ex);
+                    } else {
+                        ex.getResponseHeaders().set("Allow", "GET");
+                        send(ex, 405, "text/plain", "method not allowed");
+                    }
+                    break;
+                default:
+                    send(ex, 404, "text/plain", "not found");
             }
-        });
+        }).getFilters().add(metrics);
         server.start();
         return server;
     }

@@ -8,6 +8,10 @@
 
 build
 target
+infra
+ansible
+monitoring
+dashboards
 .gradle
 .idea
 .vscode
